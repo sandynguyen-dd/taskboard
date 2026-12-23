@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Task Board</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Task Board</h1>
+      <p class="muted" id="served-by">connecting…</p>
+    </header>
+
+    <section class="card">
+      <form id="add-form">
+        <input id="title" type="text" maxlength="200" placeholder="What needs doing?" autocomplete="off" required>
+        <button type="submit">Add</button>
+      </form>
+      <div class="toolbar">
+        <div class="filters" id="filters">
+          <button data-filter="" class="active">All</button>
+          <button data-filter="open">Open</button>
+          <button data-filter="done">Done</button>
+        </div>
+        <span class="muted" id="stats"></span>
+      </div>
+      <ul id="tasks"></ul>
+      <p class="muted empty" id="empty" hidden>Nothing here yet.</p>
+    </section>
+
+    <section class="card">
+      <h2>Chaos panel</h2>
+      <p class="muted">Trigger behaviors to generate interesting telemetry.</p>
+      <div class="chaos">
+        <button data-chaos="/api/debug/slow">Slow request</button>
+        <button data-chaos="/api/debug/slow-query?seconds=1.5">Slow DB query</button>
+        <button data-chaos="/api/debug/cpu?n=32">CPU burn</button>
+        <button data-chaos="/api/debug/error?rate=1">Server error</button>
+      </div>
+      <pre id="chaos-out" class="muted"></pre>
+    </section>
+  </main>
+  <div id="toast" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>

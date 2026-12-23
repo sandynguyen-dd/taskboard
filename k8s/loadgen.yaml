@@ -1,0 +1,53 @@
+# Simulates users hitting the frontend, so data keeps flowing through
+# frontend -> backend -> postgres without anyone clicking.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: loadgen
+  namespace: demo
+  labels:
+    app: loadgen
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: loadgen
+  template:
+    metadata:
+      labels:
+        app: loadgen
+    spec:
+      containers:
+        - name: loadgen
+          image: curlimages/curl:8.10.1
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              BASE=http://frontend
+              while true; do
+                curl -s -o /dev/null $BASE/
+                curl -s -o /dev/null $BASE/api/tasks
+                curl -s -o /dev/null $BASE/api/stats
+                # create -> complete -> delete, so the table doesn't grow forever
+                ID=$(curl -s -X POST -H 'Content-Type: application/json' -d '{"title":"loadgen task"}' $BASE/api/tasks | sed -n 's/.*"id": *\([0-9]*\).*/\1/p')
+                if [ -n "$ID" ]; then
+                  curl -s -o /dev/null -X PATCH -H 'Content-Type: application/json' -d '{"done":true}' $BASE/api/tasks/$ID
+                  curl -s -o /dev/null -X DELETE $BASE/api/tasks/$ID
+                fi
+                # occasional trouble
+                curl -s -o /dev/null "$BASE/api/tasks/999999999"          # 404
+                curl -s -o /dev/null -X POST -H 'Content-Type: application/json' -d '{}' $BASE/api/tasks   # 400
+                R=$(od -An -N1 -tu1 /dev/urandom | tr -d ' ')   # 0-255; each line below fires with a different probability
+                [ "$R" -lt 50 ]  && curl -s -o /dev/null "$BASE/api/debug/error?rate=1"
+                [ "$R" -lt 100 ] && curl -s -o /dev/null "$BASE/api/debug/slow"
+                [ "$R" -lt 60 ]  && curl -s -o /dev/null "$BASE/api/debug/slow-query?seconds=1"
+                [ "$R" -lt 40 ]  && curl -s -o /dev/null "$BASE/api/debug/cpu?n=28"
+                sleep 2
+              done
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 50m
+              memory: 32Mi
