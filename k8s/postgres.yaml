@@ -24,6 +24,9 @@ metadata:
   namespace: demo
   labels:
     app: postgres
+    tags.datadoghq.com/env: "dev"
+    tags.datadoghq.com/service: "taskboard-db"
+    tags.datadoghq.com/version: "16"
 spec:
   replicas: 1
   strategy:
@@ -35,6 +38,9 @@ spec:
     metadata:
       labels:
         app: postgres
+        tags.datadoghq.com/env: "dev"
+        tags.datadoghq.com/service: "taskboard-db"
+        tags.datadoghq.com/version: "16"
     spec:
       containers:
         - name: postgres

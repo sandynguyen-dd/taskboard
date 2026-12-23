@@ -7,6 +7,9 @@ metadata:
   namespace: demo
   labels:
     app: loadgen
+    tags.datadoghq.com/env: "dev"
+    tags.datadoghq.com/service: "taskboard-loadgen"
+    tags.datadoghq.com/version: "1.0.1"
 spec:
   replicas: 1
   selector:
@@ -16,6 +19,9 @@ spec:
     metadata:
       labels:
         app: loadgen
+        tags.datadoghq.com/env: "dev"
+        tags.datadoghq.com/service: "taskboard-loadgen"
+        tags.datadoghq.com/version: "1.0.1"
     spec:
       containers:
         - name: loadgen

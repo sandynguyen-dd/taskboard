@@ -5,6 +5,9 @@ metadata:
   namespace: demo
   labels:
     app: frontend
+    tags.datadoghq.com/env: "dev"
+    tags.datadoghq.com/service: "taskboard-client"
+    tags.datadoghq.com/version: "1.0.1"
 spec:
   replicas: 2
   selector:
@@ -14,6 +17,9 @@ spec:
     metadata:
       labels:
         app: frontend
+        tags.datadoghq.com/env: "dev"
+        tags.datadoghq.com/service: "taskboard-client"
+        tags.datadoghq.com/version: "1.0.1"
     spec:
       containers:
         - name: frontend
