@@ -1,7 +1,8 @@
 """Task-board API: Flask + Postgres.
 
-Intentionally NOT instrumented with Datadog yet. Logs JSON to stdout so there
-is something for the Agent to collect once you add instrumentation.
+Has no Datadog code in it: tracing comes from Single Step Instrumentation
+(injected at pod start). Logs JSON to stdout for the Agent to collect, including
+the dd.* trace fields that tie each log line to its trace.
 """
 import json
 import logging
@@ -35,18 +36,27 @@ class JsonFormatter(logging.Formatter):
         for key in ("method", "path", "status", "duration_ms"):
             if hasattr(record, key):
                 payload[key] = getattr(record, key)
+        # Trace correlation. The Datadog tracer (injected by Single Step
+        # Instrumentation, with DD_LOGS_INJECTION=true) attaches dd.* attributes to
+        # every log record, but a custom formatter only emits what it is told to,
+        # so write them out. Datadog parses JSON logs automatically and links a
+        # log to its trace through dd.trace_id / dd.span_id.
+        dd = {k.split(".", 1)[1]: v for k, v in record.__dict__.items()
+              if k.startswith("dd.") and v not in (None, "", "0")}
+        if dd:
+            payload["dd"] = dd
         if record.exc_info:
             payload["error"] = self.formatException(record.exc_info)
         return json.dumps(payload)
 
 
+# stdout on purpose: Kubernetes marks stderr lines as errors, and Datadog follows.
 _handler = logging.StreamHandler(sys.stdout)
 _handler.setFormatter(JsonFormatter())
 log = logging.getLogger("tasks-api")
 log.setLevel(logging.INFO)
 log.addHandler(_handler)
 log.propagate = False
-
 
 # ---- Database ---------------------------------------------------------------
 DB = dict(
