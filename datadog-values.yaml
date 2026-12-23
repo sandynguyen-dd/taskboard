@@ -1,0 +1,24 @@
+datadog:
+  site: "datadoghq.com"
+  clusterName: "2-scn-sanbox-cluster"
+  apiKeyExistingSecret: "datadog-secret"
+  clusterChecks:
+    enabled: true
+  orchestratorExplorer:
+    enabled: true
+  apm:
+    instrumentation:
+      enabled: true
+      targets:
+        - name: "default-target"
+          ddTraceVersions:
+            java: "1"
+            python: "4"
+            js: "6"
+            php: "1"
+            dotnet: "3"
+            ruby: "2"
+  logs:
+    enabled: true
+    containerCollectAll: true
+registry: "public.ecr.aws/datadog"
