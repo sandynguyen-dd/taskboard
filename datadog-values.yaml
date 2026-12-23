@@ -6,6 +6,8 @@ datadog:
     enabled: true
   orchestratorExplorer:
     enabled: true
+  tags:
+    - "env:dev"
   apm:
     instrumentation:
       enabled: true
